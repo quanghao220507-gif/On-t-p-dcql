@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ôn tập Quản lý Điều hành</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh}
+.app{max-width:600px;margin:0 auto;padding:1rem}
+
+/* ===== MENU ===== */
+#menu-screen{}
+.menu-hdr{background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;padding:24px 20px;border-radius:16px;margin-bottom:1.2rem;text-align:center;box-shadow:0 4px 20px rgba(26,115,232,.35)}
+.menu-hdr h1{font-size:20px;font-weight:800;margin-bottom:6px}
+.menu-hdr p{font-size:13px;opacity:.85}
+.menu-subtitle{font-size:13px;font-weight:600;color:#666;margin-bottom:12px;padding-left:4px}
+.chap-card{background:#fff;border:1.5px solid #e0e0e0;border-radius:14px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .18s;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.chap-card:active{transform:scale(.98);background:#f0f4ff;border-color:#1a73e8}
+.chap-icon{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#1a73e8,#0d47a1);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800;flex-shrink:0}
+.chap-info{flex:1}
+.chap-name{font-size:13px;color:#1a73e8;font-weight:700;margin-bottom:3px}
+.chap-title{font-size:14px;color:#222;font-weight:600;line-height:1.4;margin-bottom:5px}
+.chap-meta{font-size:12px;color:#888;display:flex;gap:12px}
+.chap-arrow{color:#ccc;font-size:18px}
+
+/* ===== EXAM ===== */
+#exam-screen{display:none}
+.hdr{background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;padding:13px 16px;border-radius:14px;margin-bottom:.8rem;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 15px rgba(26,115,232,.3)}
+.hdr-left{}
+.hdr-left h2{font-size:13px;font-weight:700;margin-bottom:1px}
+.hdr-left p{font-size:11px;opacity:.8}
+.hdr-back{background:rgba(255,255,255,.2);border:none;color:#fff;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.timer-box{background:rgba(255,255,255,.2);padding:5px 12px;border-radius:9px;text-align:center;border:1.5px solid rgba(255,255,255,.3)}
+.timer-val{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.timer-lbl{font-size:9px;opacity:.8;margin-top:1px}
+.prog-wrap{margin-bottom:.7rem}
+.prog-bar{height:5px;background:#e0e0e0;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#1a73e8,#34a853);transition:width .3s;border-radius:3px}
+.prog-text{font-size:11px;color:#888;margin-top:4px;text-align:right}
+.q-nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.7rem}
+.q-dot{width:30px;height:30px;border-radius:50%;border:1.5px solid #ddd;background:#fff;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#888}
+.q-dot.cur{border:2.5px solid #1a73e8;color:#1a73e8}
+.q-dot.ok{background:#34a853;color:#fff;border-color:#34a853}
+.q-dot.ng{background:#ea4335;color:#fff;border-color:#ea4335}
+.qcard{background:#fff;border:1px solid #e0e0e0;border-radius:14px;padding:1.2rem;margin-bottom:.8rem;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.qnum{font-size:11px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
+.qtxt{font-size:15px;color:#1a1a1a;line-height:1.65;margin-bottom:14px;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{padding:12px 14px;border:1.5px solid #e0e0e0;border-radius:10px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:10px;color:#333;background:#fff;transition:all .15s;line-height:1.45;user-select:none}
+.opt:active:not(.locked){background:#f0f4ff;border-color:#1a73e8}
+.opt.locked{cursor:default}
+.opt.show-correct{border-color:#34a853!important;background:#e6f4ea!important;color:#1b5e20!important;font-weight:600}
+.opt.show-wrong{border-color:#ea4335!important;background:#fce8e6!important;color:#b71c1c!important}
+.opt-badge{width:28px;height:28px;min-width:28px;border-radius:50%;border:1.5px solid #ccc;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;transition:all .15s}
+.opt.show-correct .opt-badge{background:#34a853;color:#fff;border-color:#34a853}
+.opt.show-wrong .opt-badge{background:#ea4335;color:#fff;border-color:#ea4335}
+.feedback{margin-top:11px;padding:10px 14px;border-radius:9px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.feedback.correct{background:#e6f4ea;border:1.5px solid #34a853;color:#1b5e20}
+.feedback.wrong{background:#fce8e6;border:1.5px solid #ea4335;color:#b71c1c}
+.nav-btns{display:flex;gap:8px;justify-content:space-between}
+.btn{padding:11px 18px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .15s;min-width:90px}
+.btn:active{transform:scale(.96)}
+.btn-blue{background:#1a73e8;color:#fff;box-shadow:0 2px 8px rgba(26,115,232,.3)}
+.btn-grey{background:#f1f3f4;color:#444;border:1px solid #ddd}
+
+/* ===== RESULT ===== */
+#result-screen{display:none}
+.res-hdr{background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;padding:13px 16px;border-radius:14px;margin-bottom:.8rem;display:flex;justify-content:space-between;align-items:center}
+.res-card{background:#fff;border:1px solid #e0e0e0;border-radius:14px;padding:1.4rem;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.res-wrap{text-align:center}
+.res-circle{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#e8f0fe,#c5d7fd);border:5px solid #1a73e8;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1rem;box-shadow:0 4px 20px rgba(26,115,232,.2)}
+.res-score{font-size:34px;font-weight:800;color:#1a73e8}
+.res-lbl{font-size:11px;color:#888}
+.res-msg{font-size:18px;font-weight:700;margin-bottom:5px}
+.res-sub{font-size:13px;color:#888;margin-bottom:1.2rem}
+.res-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1.2rem}
+.stat-box{background:#f8f9fa;border-radius:9px;padding:12px;border:1px solid #eee;text-align:center}
+.stat-v{font-size:24px;font-weight:800}
+.stat-l{font-size:11px;color:#888;margin-top:2px}
+.c-ok{color:#34a853}.c-ng{color:#ea4335}
+.res-btns{display:flex;flex-direction:column;gap:8px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- MENU -->
+<div id="menu-screen">
+  <div class="menu-hdr">
+    <h1>&#127891; Ôn tập Quản lý</h1>
+    <p>Đại cương về Quản lý Điều hành và Khởi nghiệp</p>
+  </div>
+  <div class="menu-subtitle">Chọn chương để bắt đầu</div>
+  <div id="chap-list"></div>
+</div>
+
+<!-- EXAM -->
+<div id="exam-screen">
+  <div class="hdr">
+    <div class="hdr-left">
+      <h2 id="exam-title">Chương 1</h2>
+      <p id="exam-meta"></p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="hdr-back" id="btn-back">&#8592; Menu</button>
+      <div class="timer-box">
+        <div class="timer-val" id="tdisp">00:00</div>
+        <div class="timer-lbl">còn lại</div>
+      </div>
+    </div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+    <div class="prog-text" id="prog-text">0 / 0 câu đã trả lời</div>
+  </div>
+  <div class="q-nav" id="qnav"></div>
+  <div class="qcard" id="qcard"></div>
+  <div class="nav-btns">
+    <button class="btn btn-grey" id="btn-prev">&#8592; Trước</button>
+    <button class="btn btn-blue" id="btn-next">Tiếp theo &#8594;</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen">
+  <div class="res-hdr">
+    <div>
+      <div style="font-size:14px;font-weight:700">Kết quả</div>
+      <div style="font-size:11px;opacity:.8" id="res-chap-name"></div>
+    </div>
+    <button class="hdr-back" id="btn-back2">&#8592; Menu</button>
+  </div>
+  <div class="res-card">
+    <div class="res-wrap">
+      <div class="res-circle">
+        <div class="res-score" id="rscore">0</div>
+        <div class="res-lbl">điểm / 10</div>
+      </div>
+      <div class="res-msg" id="rmsg"></div>
+      <div class="res-sub" id="rsub"></div>
+      <div class="res-stats">
+        <div class="stat-box"><div class="stat-v c-ok" id="rok">0</div><div class="stat-l">&#10003; Đúng</div></div>
+        <div class="stat-box"><div class="stat-v c-ng" id="rng">0</div><div class="stat-l">&#10007; Sai</div></div>
+        <div class="stat-box"><div class="stat-v" id="rsk">0</div><div class="stat-l">&#9634; Bỏ qua</div></div>
+      </div>
+      <div class="res-btns">
+        <button class="btn btn-blue" id="btn-review">&#128214; Xem lại đáp án</button>
+        <button class="btn btn-grey" id="btn-retake">&#8635; Làm lại chương này</button>
+        <button class="btn btn-grey" id="btn-menu">&#8592; Về menu chọn chương</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
